@@ -4,6 +4,7 @@ import { type Metadata } from "next";
 import { Geist } from "next/font/google";
 import Navbar from "~/components/Navbar";
 import { Toaster } from "~/components/ui/sonner";
+import { SolanaProvider } from "~/components/providers/solana";
 
 export const metadata: Metadata = {
   title: "Nova Trade Trial Task",
@@ -21,11 +22,13 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${geist.variable}`}>
-      <body className="flex min-h-screen flex-col">
-        <Navbar />
-        <main className="flex h-full flex-grow">{children}</main>
-      </body>
-      <Toaster />
+      <SolanaProvider>
+        <body className="flex min-h-screen flex-col">
+          <Navbar />
+          <main className="flex h-full flex-grow">{children}</main>
+        </body>
+        <Toaster richColors theme="light" />
+      </SolanaProvider>
     </html>
   );
 }
