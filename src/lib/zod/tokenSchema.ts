@@ -14,11 +14,7 @@ const TokenMetadataSchema = z.object({
   symbol: z.string(),
   description: z.string().optional(),
   image: z.string().url(),
-  showName: z
-    .boolean({
-      coerce: true,
-    })
-    .optional(),
+  showName: z.coerce.boolean().optional(),
   createdOn: z.string().optional(),
   twitter: z.string().optional(),
   website: z.string().optional(),
