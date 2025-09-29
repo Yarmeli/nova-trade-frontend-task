@@ -1,31 +1,24 @@
-"use client";
+"use client"
 
-import React, { type FC, type ReactNode, useMemo } from "react";
-import {
-  ConnectionProvider,
-  WalletProvider,
-} from "@solana/wallet-adapter-react";
-import { WalletAdapterNetwork } from "@solana/wallet-adapter-base";
-import { WalletModalProvider } from "@solana/wallet-adapter-react-ui";
-import { PhantomWalletAdapter } from "@solana/wallet-adapter-wallets";
+import React, { type FC, type ReactNode, useMemo } from "react"
+import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter-react"
+import { WalletAdapterNetwork } from "@solana/wallet-adapter-base"
+import { WalletModalProvider } from "@solana/wallet-adapter-react-ui"
+import { PhantomWalletAdapter } from "@solana/wallet-adapter-wallets"
 
 // Import the wallet adapter styles
-import "@solana/wallet-adapter-react-ui/styles.css";
+import "@solana/wallet-adapter-react-ui/styles.css"
 
 interface SolanaProviderProps {
-  children: ReactNode;
+  children: ReactNode
 }
 
 export const SolanaProvider: FC<SolanaProviderProps> = ({ children }) => {
   // The network can be set to 'devnet', 'testnet', or 'mainnet-beta'
-  const network = WalletAdapterNetwork.Devnet;
+  const network = WalletAdapterNetwork.Devnet
 
   // Use Helius RPC endpoint for devnet
-  const endpoint = useMemo(
-    () =>
-      "https://devnet.helius-rpc.com/?api-key=0f803376-0189-4d72-95f6-a5f41cef157d",
-    [],
-  );
+  const endpoint = useMemo(() => "https://devnet.helius-rpc.com/?api-key=0f803376-0189-4d72-95f6-a5f41cef157d", [])
 
   const wallets = useMemo(
     () => [
@@ -45,7 +38,7 @@ export const SolanaProvider: FC<SolanaProviderProps> = ({ children }) => {
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [network],
-  );
+  )
 
   return (
     <ConnectionProvider endpoint={endpoint}>
@@ -53,5 +46,5 @@ export const SolanaProvider: FC<SolanaProviderProps> = ({ children }) => {
         <WalletModalProvider>{children}</WalletModalProvider>
       </WalletProvider>
     </ConnectionProvider>
-  );
-};
+  )
+}

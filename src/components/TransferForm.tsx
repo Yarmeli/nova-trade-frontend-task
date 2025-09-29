@@ -1,45 +1,26 @@
-"use client";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useWallet, useConnection } from "@solana/wallet-adapter-react";
-import {
-  PublicKey,
-  Transaction,
-  SystemProgram,
-  LAMPORTS_PER_SOL,
-} from "@solana/web3.js";
-import { toast } from "sonner";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "~/components/ui/form";
-import { Input } from "~/components/ui/input";
-import { Button } from "~/components/ui/button";
-import {
-  TransferSchema,
-  type TransferFormData,
-  type TxStatus,
-} from "~/lib/zod/transferSchema";
-import { useSolPrice } from "~/lib/hooks/useSolPrice";
+"use client"
+import { useState } from "react"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useWallet, useConnection } from "@solana/wallet-adapter-react"
+import { PublicKey, Transaction, SystemProgram, LAMPORTS_PER_SOL } from "@solana/web3.js"
+import { toast } from "sonner"
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "~/components/ui/form"
+import { Input } from "~/components/ui/input"
+import { Button } from "~/components/ui/button"
+import { TransferSchema, type TransferFormData, type TxStatus } from "~/lib/zod/transferSchema"
+import { useSolPrice } from "~/lib/hooks/useSolPrice"
 
 interface TransferFormProps {
-  onTransactionSubmit: (signature: string) => void;
-  onTransactionStatusChange: (status: TxStatus) => void;
+  onTransactionSubmit: (signature: string) => void
+  onTransactionStatusChange: (status: TxStatus) => void
 }
 
-export function TransferForm({
-  onTransactionSubmit,
-  onTransactionStatusChange,
-}: TransferFormProps) {
-  const solPrice = useSolPrice();
-  const { publicKey, sendTransaction } = useWallet();
-  const { connection } = useConnection();
-  const [isSubmitting, setIsSubmitting] = useState(false);
+export function TransferForm({ onTransactionSubmit, onTransactionStatusChange }: TransferFormProps) {
+  const solPrice = useSolPrice()
+  const { publicKey, sendTransaction } = useWallet()
+  const { connection } = useConnection()
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const form = useForm<TransferFormData>({
     resolver: zodResolver(TransferSchema),
@@ -47,22 +28,22 @@ export function TransferForm({
       amount: "",
       toAddress: "",
     },
-  });
+  })
 
   const handleSend = async (data: TransferFormData) => {
     if (!publicKey) {
-      toast.error("Please connect your wallet first");
-      return;
+      toast.error("Please connect your wallet first")
+      return
     }
 
-    setIsSubmitting(true);
+    setIsSubmitting(true)
 
     try {
       // Parse the destination address
-      const destinationPubkey = new PublicKey(data.toAddress);
+      const destinationPubkey = new PublicKey(data.toAddress)
 
       // Convert SOL amount to lamports
-      const lamports = Math.floor(Number(data.amount) * LAMPORTS_PER_SOL);
+      const lamports = Math.floor(Number(data.amount) * LAMPORTS_PER_SOL)
 
       // Create the transfer transaction
       const transaction = new Transaction().add(
@@ -71,44 +52,43 @@ export function TransferForm({
           toPubkey: destinationPubkey,
           lamports,
         }),
-      );
+      )
 
       // Get the latest blockhash
-      const { blockhash, lastValidBlockHeight } =
-        await connection.getLatestBlockhash();
+      const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash()
 
-      transaction.recentBlockhash = blockhash;
-      transaction.feePayer = publicKey;
+      transaction.recentBlockhash = blockhash
+      transaction.feePayer = publicKey
 
       // Sign and send the transaction
-      const signature = await sendTransaction(transaction, connection);
+      const signature = await sendTransaction(transaction, connection)
 
-      onTransactionSubmit(signature);
-      onTransactionStatusChange("pending");
+      onTransactionSubmit(signature)
+      onTransactionStatusChange("pending")
 
       // Wait for confirmation
       await connection.confirmTransaction({
         signature,
         blockhash,
         lastValidBlockHeight,
-      });
+      })
 
-      onTransactionStatusChange("confirmed");
-      toast.success("Transaction confirmed successfully!");
+      onTransactionStatusChange("confirmed")
+      toast.success("Transaction confirmed successfully!")
     } catch (error) {
-      console.error("Transaction error:", error);
-      onTransactionStatusChange("failed");
+      console.error("Transaction error:", error)
+      onTransactionStatusChange("failed")
       if (error instanceof Error) {
-        toast.error(`Transaction failed: ${error.message}`);
+        toast.error(`Transaction failed: ${error.message}`)
       } else {
-        toast.error("Transaction failed. Please try again.");
+        toast.error("Transaction failed. Please try again.")
       }
     } finally {
-      setIsSubmitting(false);
+      setIsSubmitting(false)
     }
-  };
+  }
 
-  const watchedAmount = form.watch("amount");
+  const watchedAmount = form.watch("amount")
 
   return (
     <div>
@@ -127,13 +107,7 @@ export function TransferForm({
               <FormItem>
                 <FormLabel>Amount (in SOL)</FormLabel>
                 <FormControl>
-                  <Input
-                    type="number"
-                    min="0"
-                    step="any"
-                    placeholder="0.0"
-                    {...field}
-                  />
+                  <Input type="number" min="0" step="any" placeholder="0.0" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -147,36 +121,25 @@ export function TransferForm({
               <FormItem>
                 <FormLabel>To Wallet Address</FormLabel>
                 <FormControl>
-                  <Input
-                    type="text"
-                    placeholder="Enter Solana address"
-                    {...field}
-                  />
+                  <Input type="text" placeholder="Enter Solana address" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
 
-          {solPrice &&
-            watchedAmount &&
-            !isNaN(Number(watchedAmount)) &&
-            Number(watchedAmount) > 0 && (
-              <div className="rounded-md bg-blue-50 p-3 text-sm text-blue-800 dark:bg-blue-900/20 dark:text-blue-200">
-                You are transferring {watchedAmount} SOL (~$
-                {(Number(watchedAmount) * solPrice).toFixed(2)} USD)
-              </div>
-            )}
+          {solPrice && watchedAmount && !isNaN(Number(watchedAmount)) && Number(watchedAmount) > 0 && (
+            <div className="rounded-md bg-blue-50 p-3 text-sm text-blue-800 dark:bg-blue-900/20 dark:text-blue-200">
+              You are transferring {watchedAmount} SOL (~$
+              {(Number(watchedAmount) * solPrice).toFixed(2)} USD)
+            </div>
+          )}
 
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={!publicKey || isSubmitting}
-          >
+          <Button type="submit" className="w-full" disabled={!publicKey || isSubmitting}>
             {isSubmitting ? "Sending..." : "Send SOL"}
           </Button>
         </form>
       </Form>
     </div>
-  );
+  )
 }

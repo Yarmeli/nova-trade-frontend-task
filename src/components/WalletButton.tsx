@@ -1,21 +1,13 @@
-"use client";
+"use client"
 
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "~/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip"
 
-import React from "react";
-import dynamic from "next/dynamic";
+import React from "react"
+import dynamic from "next/dynamic"
 
 // Nextjs hydration error fix
 const WalletMultiButton = dynamic(
-  () =>
-    import("@solana/wallet-adapter-react-ui").then(
-      (mod) => mod.WalletMultiButton,
-    ),
+  () => import("@solana/wallet-adapter-react-ui").then((mod) => mod.WalletMultiButton),
   {
     ssr: false,
     loading: () => {
@@ -29,19 +21,13 @@ const WalletMultiButton = dynamic(
             gap: "8px",
           }}
         >
-          <div
-            className="rounded-full bg-purple-400/30"
-            style={{ width: "24px", height: "24px" }}
-          ></div>
-          <div
-            className="h-4 rounded-sm bg-white/10"
-            style={{ width: "100px" }}
-          ></div>
+          <div className="rounded-full bg-purple-400/30" style={{ width: "24px", height: "24px" }}></div>
+          <div className="h-4 rounded-sm bg-white/10" style={{ width: "100px" }}></div>
         </div>
-      );
+      )
     },
   },
-);
+)
 
 export function WalletButton() {
   return (
@@ -57,5 +43,5 @@ export function WalletButton() {
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>
-  );
+  )
 }

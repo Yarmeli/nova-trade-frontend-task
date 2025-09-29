@@ -1,5 +1,5 @@
-import { z } from "zod";
-import { PublicKey } from "@solana/web3.js";
+import { z } from "zod"
+import { PublicKey } from "@solana/web3.js"
 
 export const TransferSchema = z.object({
   amount: z
@@ -14,24 +14,24 @@ export const TransferSchema = z.object({
     .refine(
       (address) => {
         try {
-          new PublicKey(address);
-          return true;
+          new PublicKey(address)
+          return true
         } catch {
-          return false;
+          return false
         }
       },
       {
         message: "Enter a valid Solana address",
       },
     ),
-});
+})
 
 export const CoinGeckoSchema = z.object({
   solana: z.object({ usd: z.number() }),
-});
+})
 
-export type TransferFormData = z.infer<typeof TransferSchema>;
+export type TransferFormData = z.infer<typeof TransferSchema>
 
-export const txStatusSchema = z.enum(["pending", "confirmed", "failed"]);
+export const txStatusSchema = z.enum(["pending", "confirmed", "failed"])
 
-export type TxStatus = z.infer<typeof txStatusSchema>;
+export type TxStatus = z.infer<typeof txStatusSchema>

@@ -1,9 +1,9 @@
-"use client";
-import Link from "next/link";
-import Image from "next/image";
-import { usePathname } from "next/navigation";
-import { cn } from "~/lib/utils";
-import { WalletButton } from "./WalletButton";
+"use client"
+import Link from "next/link"
+import Image from "next/image"
+import { usePathname } from "next/navigation"
+import { cn } from "~/lib/utils"
+import { WalletButton } from "./WalletButton"
 
 const links = [
   {
@@ -18,10 +18,10 @@ const links = [
     href: "/transfer",
     label: "Transfer",
   },
-];
+]
 
 export default function Navbar() {
-  const pathname = usePathname();
+  const pathname = usePathname()
 
   return (
     <nav className="mb-4 flex w-full items-center justify-between gap-6 border-b bg-gray-100 px-6 py-3">
@@ -31,10 +31,7 @@ export default function Navbar() {
           <Link
             key={link.href}
             href={link.href}
-            className={cn(
-              "text-primary text-lg hover:underline",
-              pathname === link.href && "font-bold",
-            )}
+            className={cn("text-primary text-lg hover:underline", pathname === link.href && "font-bold")}
           >
             {link.label}
           </Link>
@@ -42,5 +39,5 @@ export default function Navbar() {
       </div>
       <WalletButton />
     </nav>
-  );
+  )
 }
